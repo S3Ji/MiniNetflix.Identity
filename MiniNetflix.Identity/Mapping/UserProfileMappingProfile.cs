@@ -11,9 +11,20 @@ namespace MiniNetflix.Identity.Mapping
     {
         public UserProfileMappingProfile()
         {
-            CreateMap<UserProfile, UserProfileDto>();
-            CreateMap<CreateUserProfileRequestDto, UserProfile>();
-            CreateMap<UpdateUserProfileRequestDto, UserProfile>();
+            CreateMap<UserProfile, UserProfileDto>()
+                .ForMember(d => d.UserId, o => o.MapFrom(s => s.User.UserId));
+
+            CreateMap<CreateUserProfileRequestDto, UserProfile>()
+                .ForMember(d => d.Id, o => o.Ignore())
+                .ForMember(d => d.UserId, o => o.Ignore())
+                .ForMember(d => d.User, o => o.Ignore())
+                .ForMember(d => d.BirthDate, o => o.Ignore());
+
+            CreateMap<UpdateUserProfileRequestDto, UserProfile>()
+                .ForMember(d => d.Id, o => o.Ignore())
+                .ForMember(d => d.UserId, o => o.Ignore())
+                .ForMember(d => d.User, o => o.Ignore())
+                .ForMember(d => d.BirthDate, o => o.Ignore());
         }
     }
 }

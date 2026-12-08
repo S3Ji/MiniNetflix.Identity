@@ -76,10 +76,24 @@ namespace MiniNetflix.Identity.Services.Impl
         }
 
         /// <inheritdoc />
-        public Task ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
+        public async Task ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
         {
             // TODO (студенты): реализовать логику.
-            throw new NotImplementedException();
+            var user = await _userRepository.GetUserByUserIdAsync(userId);
+            if (user == null)
+                throw new NotFoundException("user_not_found", "Пользователь не найден");
+
+            if (string.IsNullOrWhiteSpace(currentPassword) || !BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))
+                throw new BusinessException("invalid_current_password", "Неверный текущий пароль");
+
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+                throw new BusinessException("invalid_new_password", "Новый пароль должен быть не менее 6 символов");
+
+            if (Encoding.UTF8.GetByteCount(newPassword) > 72)
+                throw new BusinessException("invalid_new_password", "Новый пароль не должен превышать 72 байта");
+
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            await _userRepository.UpdatePasswordHashAsync(user.Id, passwordHash);
         }
 
         private string GenerateJwtToken(User user)

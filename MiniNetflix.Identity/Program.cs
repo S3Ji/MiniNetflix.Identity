@@ -39,7 +39,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Вставь токен так: `Bearer {token}`"
+        Description = "Вставь JWT без префикса Bearer"
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -93,7 +93,8 @@ builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
 builder.Services.AddHttpClient<ISubscriptionClient, SubscriptionClient>(client =>
 {
     var baseUrl = builder.Configuration["Services:Subscription"];
-    client.BaseAddress = new Uri(baseUrl ?? "http://localhost:5003");
+    client.BaseAddress = new Uri((baseUrl ?? "http://localhost:5003").TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(10);
 });
 
 // AutoMapper.

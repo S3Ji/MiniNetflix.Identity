@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniNetflix.Identity.Data;
 using MiniNetflix.Identity.Data.Models;
 using MiniNetflix.Identity.Repositories.Interfaces;
+using MiniNetflix.Identity.Errors;
 
 namespace MiniNetflix.Identity.Repositories.Impl
 {
@@ -48,10 +49,15 @@ namespace MiniNetflix.Identity.Repositories.Impl
         }
 
         /// <inheritdoc />
-        public Task UpdatePasswordHashAsync(int id, string passwordHash)
+        public async Task UpdatePasswordHashAsync(int id, string passwordHash)
         {
             // TODO (студенты): найти пользователя по id, обновить PasswordHash и вызвать SaveChangesAsync().
-            throw new NotImplementedException();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
+            if (user == null)
+                throw new NotFoundException("user_not_found", "Пользователь не найден.");
+
+            user.PasswordHash = passwordHash;
+            await _context.SaveChangesAsync();
         }
     }
 }

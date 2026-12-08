@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MiniNetflix.Identity.Constants;
 using MiniNetflix.Identity.DTOs;
 using MiniNetflix.Identity.Services.Interfaces;
+using System.Security.Claims;
 
 namespace MiniNetflix.Identity.Controllers
 {
@@ -29,6 +31,9 @@ namespace MiniNetflix.Identity.Controllers
         public async Task<ActionResult<UserProfileDto>> Get(Guid userId)
         {
             // TODO (студенты): реализовать логику в сервисе/репозитории и заполнить поля DTO.
+            if (!CanAccess(userId))
+                return Forbid();
+
             var result = await _userProfileService.GetAsync(userId);
             if (result == null)
                 return NotFound();
@@ -47,6 +52,9 @@ namespace MiniNetflix.Identity.Controllers
         public async Task<ActionResult<UserProfileDto>> Create(Guid userId, [FromBody] CreateUserProfileRequestDto request)
         {
             // TODO (студенты): реализовать логику в сервисе/репозитории и заполнить поля DTO.
+            if (!CanAccess(userId))
+                return Forbid();
+
             var created = await _userProfileService.CreateAsync(userId, request);
             return CreatedAtAction(nameof(Get), new { userId }, created);
         }
@@ -62,6 +70,9 @@ namespace MiniNetflix.Identity.Controllers
         public async Task<ActionResult<UserProfileDto>> Update(Guid userId, [FromBody] UpdateUserProfileRequestDto request)
         {
             // TODO (студенты): реализовать логику в сервисе/репозитории и заполнить поля DTO.
+            if (!CanAccess(userId))
+                return Forbid();
+
             var updated = await _userProfileService.UpdateAsync(userId, request);
             return Ok(updated);
         }
@@ -76,11 +87,21 @@ namespace MiniNetflix.Identity.Controllers
         public async Task<IActionResult> Delete(Guid userId)
         {
             // TODO (студенты): реализовать логику в сервисе/репозитории.
+            if (!CanAccess(userId))
+                return Forbid();
+
             var deleted = await _userProfileService.DeleteAsync(userId);
             if (!deleted)
                 return NotFound();
 
             return NoContent();
+        }
+
+        private bool CanAccess(Guid userId)
+        {
+            return User.IsInRole(AppRoles.Admin) ||
+                (Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId)
+                    && currentUserId == userId);
         }
     }
 }

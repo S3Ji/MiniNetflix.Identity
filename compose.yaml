@@ -1,0 +1,44 @@
+version: '2'
+services:
+    redis:
+        image: redis
+        container_name: redis
+        ports:
+         - 6379:6379
+        networks:
+         - backend-db
+    rabbit:
+        image: rabbitmq:3-management
+        container_name: rabbit
+        ports:
+         - 15672:15672
+         - 5672:5672
+        networks:
+         - backend-db
+        volumes:
+         - ./rabbitmqdata:/var/lib/rabbitmq/mnesia
+    mssql:
+        image: microsoft/mssql-server-linux:2017-CU8
+        container_name: mssql
+        ports:
+         - 1433:1433
+        networks:
+         - backend-db
+        volumes:
+         - ./mssqldata:/var/opt/mssql
+        environment:
+         - ACCEPT_EULA=Y
+         - SA_PASSWORD=Passw0rd1
+    mongo:
+        #image: mongo:4.4.1
+        image: mongo
+        restart: always
+        ports:
+         - 27017:27017
+        networks:
+         - backend-db
+        environment:
+          MONGO_INITDB_ROOT_USERNAME: root
+          MONGO_INITDB_ROOT_PASSWORD: example
+networks:
+    backend-db:
