@@ -361,3 +361,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local IDE settings and lab materials
+/.idea/
+/.obsidian/
+/LAB*_REPORT.md
+/LAB2_GUIDE.md
+/Pasted image *.png
+
+# Local compose for unrelated services
+/compose.yaml
