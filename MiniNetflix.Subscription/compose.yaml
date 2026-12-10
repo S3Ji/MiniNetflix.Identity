@@ -1,0 +1,37 @@
+services:
+  subscription-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: MiniNetflix_Subscription
+      POSTGRES_USER: asvc
+      POSTGRES_PASSWORD: subscription-local-password
+    ports:
+      - "127.0.0.1:${SUBSCRIPTION_DB_PORT:-5434}:5432"
+    volumes:
+      - subscription-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U asvc -d MiniNetflix_Subscription"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: subscription-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: lab3
+      RABBITMQ_DEFAULT_PASS: rabbit-local-password
+    ports:
+      - "127.0.0.1:${SUBSCRIPTION_RABBIT_PORT:-5672}:5672"
+      - "127.0.0.1:${SUBSCRIPTION_RABBIT_UI_PORT:-15672}:15672"
+    volumes:
+      - subscription-rabbit:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  subscription-data:
+  subscription-rabbit:
